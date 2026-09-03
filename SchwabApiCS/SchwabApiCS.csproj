@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <VersionPrefix>7.4.3</VersionPrefix>
+    <VersionPrefix>7.5.0</VersionPrefix>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>$(NoWarn);CS8600;CS8602;CS8603;CS8604;CS8618;CS0219;CS0168;CS8601;CS0472;CS8619;CS8625;CS0618;SYSLIB0039;CS8629</NoWarn>

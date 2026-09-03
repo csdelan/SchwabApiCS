@@ -1,0 +1,18 @@
+# NuGet Packages
+
+Packages published from this repository to the local NuGet feed.
+
+<!-- Managed by the nuget-publish skill. The publish script parses and updates the
+     tables below - keep their column layout intact. -->
+
+## Packages
+
+| Package ID | Project | Current Version |
+| --- | --- | --- |
+| SchwabApiCS | SchwabApiCS/SchwabApiCS.csproj | 7.5.0 |
+
+## Version History
+
+| Date | Package | Version | Notes |
+| --- | --- | --- | --- |
+| 2026-09-03 | SchwabApiCS | 7.5.0 | Include top-level quantity in replace-order payloads |
