@@ -110,17 +110,7 @@ namespace SchwabApiCS
         public async Task<ApiResponseWrapper<long?>> OrderExecuteReplaceAsync(string accountNumber, Order order)
         {
             // only tested for replacing a simple stop market order, more complex orders will need work.
-            var newOrder = new Order()
-            {
-                orderType = order.orderType,
-                session = order.session,
-                duration = order.duration,
-                price = order.price,
-                stopPrice = order.stopPrice,
-                quantity = order.quantity,
-                orderStrategyType = order.orderStrategyType,
-                orderLegCollection = order.orderLegCollection
-            };
+            var newOrder = BuildReplacementOrder(order);
 
             var jsonOrder = Newtonsoft.Json.JsonConvert.SerializeObject(newOrder);
             LastOrderJson = jsonOrder;
@@ -131,6 +121,30 @@ namespace SchwabApiCS
                 result.Data = Convert.ToInt64(pathParts[pathParts.Length - 1]); // get last part, should be orderId
             }
             return result;
+        }
+
+        internal static Order BuildReplacementOrder(Order order)
+        {
+            return new Order()
+            {
+                orderType = order.orderType,
+                session = order.session,
+                duration = order.duration,
+                price = order.price,
+                stopPrice = order.stopPrice,
+                complexOrderStrategyType = order.complexOrderStrategyType,
+                orderStrategyType = order.orderStrategyType,
+                orderLegCollection = order.orderLegCollection?.Select(leg => new Order.OrderLeg
+                {
+                    instruction = leg.instruction,
+                    quantity = leg.quantity,
+                    instrument = new Order.Instrument
+                    {
+                        symbol = leg.instrument.symbol,
+                        assetType = leg.instrument.assetType
+                    }
+                }).ToList()
+            };
         }
 
 
