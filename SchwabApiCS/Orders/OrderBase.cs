@@ -146,9 +146,19 @@ namespace SchwabApiCS
                     instrument = new Order.Instrument
                     {
                         symbol = leg.instrument.symbol,
-                        assetType = leg.instrument.assetType
+                        assetType = NormalizeReplacementAssetType(leg.instrument.assetType)
                     }
                 }).ToList()
+            };
+        }
+
+        private static string? NormalizeReplacementAssetType(string? assetType)
+        {
+            return assetType?.ToUpperInvariant() switch
+            {
+                "OPTION" => "OPTION",
+                "EQUITY" or "ETF" or "COLLECTIVE_INVESTMENT" or "MUTUAL_FUND" => "EQUITY",
+                _ => assetType
             };
         }
 
