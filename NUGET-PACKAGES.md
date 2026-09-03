@@ -15,4 +15,4 @@ Packages published from this repository to the local NuGet feed.
 
 | Date | Package | Version | Notes |
 | --- | --- | --- | --- |
-| 2026-09-03 | SchwabApiCS | 7.5.0 | Include top-level quantity in replace-order payloads |
+| 2026-09-03 | SchwabApiCS | 7.5.0 | Sanitize replace-order definitions so requested leg quantities are applied |
