@@ -1,5 +1,5 @@
 // <copyright file="SchwabApi.cs" company="ZPM Software Inc">
-// Copyright © 2024 ZPM Software Inc. All rights reserved.
+// Copyright Â© 2024 ZPM Software Inc. All rights reserved.
 // This Source Code is subject to the terms MIT Public License
 // </copyright>
 
@@ -34,7 +34,7 @@ namespace SchwabApiCS
     public partial class SchwabApi
     {
 
-        public const string Version = "7.4.3";
+        public const string Version = "7.5.0";
 
         /* ============= Accounts and Trading Production ===============================================================
          *   Method                     Endpoint                                     Description

@@ -117,6 +117,7 @@ namespace SchwabApiCS
                 duration = order.duration,
                 price = order.price,
                 stopPrice = order.stopPrice,
+                quantity = order.quantity,
                 orderStrategyType = order.orderStrategyType,
                 orderLegCollection = order.orderLegCollection
             };
