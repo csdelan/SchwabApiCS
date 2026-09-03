@@ -502,8 +502,21 @@ namespace SchwabApiCS
         {
 
             var c = new StringContent(content.ToString(), Encoding.UTF8, "application/json");
-            var response = httpClient.PutAsync(url, c).Result;
-            return new ApiResponseWrapper<T>(default, false, (int)response.StatusCode, response.ReasonPhrase, response);
+            var response = await httpClient.PutAsync(url, c);
+            var responseText = response.ReasonPhrase ?? "";
+            if (!response.IsSuccessStatusCode)
+            {
+                var responseBody = await response.Content.ReadAsStringAsync();
+                if (!string.IsNullOrWhiteSpace(responseBody))
+                    responseText = $"{responseText}: {responseBody}";
+            }
+
+            return new ApiResponseWrapper<T>(
+                default,
+                !response.IsSuccessStatusCode,
+                (int)response.StatusCode,
+                responseText,
+                response);
         }
 
         /// <summary>

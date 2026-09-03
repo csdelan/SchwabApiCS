@@ -115,10 +115,14 @@ namespace SchwabApiCS
             var jsonOrder = Newtonsoft.Json.JsonConvert.SerializeObject(newOrder);
             LastOrderJson = jsonOrder;
             var result = await Put<long?>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + order.orderId, jsonOrder);
-            if (!result.HasError && result.ResponseMessage.IsSuccessStatusCode)
+            if (!result.HasError && result.ResponseMessage?.IsSuccessStatusCode == true)
             {
-                var pathParts = result.ResponseMessage.Headers.Location.LocalPath.Split('/');
-                result.Data = Convert.ToInt64(pathParts[pathParts.Length - 1]); // get last part, should be orderId
+                var location = result.ResponseMessage.Headers.Location;
+                if (location is not null)
+                {
+                    var pathParts = location.LocalPath.Split('/');
+                    result.Data = Convert.ToInt64(pathParts[pathParts.Length - 1]); // get last part, should be orderId
+                }
             }
             return result;
         }
@@ -134,6 +138,7 @@ namespace SchwabApiCS
                 stopPrice = order.stopPrice,
                 complexOrderStrategyType = order.complexOrderStrategyType,
                 orderStrategyType = order.orderStrategyType,
+                quantity = order.quantity,
                 orderLegCollection = order.orderLegCollection?.Select(leg => new Order.OrderLeg
                 {
                     instruction = leg.instruction,
