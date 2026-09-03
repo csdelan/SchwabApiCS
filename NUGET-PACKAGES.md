@@ -15,4 +15,4 @@ Packages published from this repository to the local NuGet feed.
 
 | Date | Package | Version | Notes |
 | --- | --- | --- | --- |
-| 2026-09-03 | SchwabApiCS | 7.5.0 | Sanitize replace-order definitions so requested leg quantities are applied; republished: Preserve order-level and leg quantities in sanitized replace payloads and surface HTTP failures |
+| 2026-09-03 | SchwabApiCS | 7.5.0 | Sanitize replace-order definitions so requested leg quantities are applied; republished: Preserve order-level and leg quantities in sanitized replace payloads and surface HTTP failures; republished: Normalize read-side fund and ETF asset types to EQUITY in replace-order payloads |
