@@ -116,14 +116,17 @@ namespace SchwabApiCS
 
             public long activityId { get; set; }
             public DateTime time { get; set; }
+            public string? description { get; set; } // e.g. "cash settle future" on a futures cash settlement; absent on ordinary fills
             public string accountNumber { get; set; }
             public string type { get; set; }
             public string status { get; set; }
             public string subAccount { get; set; }
             public DateTime tradeDate { get; set; }
+            public DateTime? settlementDate { get; set; }
             public long positionId { get; set; }
-            public long orderId { get; set; }
+            public long orderId { get; set; } // 0 when the transaction has no order, e.g. a futures cash settlement
             public decimal netAmount { get; set; }
+            public string? activityType { get; set; } // ACTIVITY_CORRECTION, EXECUTION, ORDER_ACTION, TRANSFER, UNKNOWN
             public List<TransferItem> transferItems { get; set; }
 
             public class Deliverable
@@ -140,7 +143,11 @@ namespace SchwabApiCS
             {
                 public string assetType { get; set; }
                 public string status { get; set; }
-                public string symbol { get; set; }
+                public string symbol { get; set; } // futures carry the exchange: "/MNQZ26:XCME"
+                public string? uniformSymbol { get; set; }
+                public string? quoteSymbol { get; set; } // futures contract without the exchange: "/MNQZ26"
+                public string? rootSymbol { get; set; } // futures root: "/MNQ"
+                public string? cusip { get; set; }
                 public string description { get; set; }
                 public long instrumentId { get; set; }
                 public decimal closingPrice { get; set; }
@@ -152,6 +159,13 @@ namespace SchwabApiCS
                 public decimal? strikePrice { get; set; }
                 public string underlyingSymbol { get; set; }
                 public string underlyingCusip { get; set; }
+
+                // Futures fields from Schwab's published spec. Live futures transactions have been seen
+                // without any of them, so treat them as optional and derive the multiplier when absent.
+                public decimal? multiplier { get; set; }
+                public DateTime? firstNoticeDate { get; set; }
+                public DateTime? lastTradingDate { get; set; }
+                public bool? activeContract { get; set; }
             }
 
             public class OptionDeliverable
