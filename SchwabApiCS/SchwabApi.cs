@@ -259,12 +259,19 @@ namespace SchwabApiCS
                     this.ResponseCode = (int)responseMessage.StatusCode;
                     this.ResponseText = responseMessage.ReasonPhrase;
                 }
-                else if (apiException is AggregateException) // must have apiException then
+                else
                 {
-                    var ex = (SchwabApiException)apiException.InnerException;
+                    // A failure before an HTTP response (for example, token refresh or
+                    // transport failure) must not be replaced by a wrapper exception.
+                    var error = apiException;
+                    while (error is AggregateException aggregate && aggregate.InnerExceptions.Count == 1)
+                        error = aggregate.InnerExceptions[0];
+
+                    var errorResponse = (error as SchwabApiException)?.Response;
                     this.HasError = hasError;
-                    this.ResponseCode =(int)(ex.Response.StatusCode);
-                    this.ResponseText = ex.Message;
+                    this.ResponseMessage = errorResponse;
+                    this.ResponseCode = errorResponse == null ? 0 : (int)errorResponse.StatusCode;
+                    this.ResponseText = error?.Message ?? string.Empty;
                 }
             }
 
@@ -630,6 +637,7 @@ namespace SchwabApiCS
         public class SchwabApiException<T> : SchwabApiException
         {
             public SchwabApiException(ApiResponseWrapper<T> apiResponse)
+                : base("Schwab API request failed", apiResponse.apiException)
             {
                 this.ApiResponse = apiResponse;
                 this.Response = apiResponse.ResponseMessage;
@@ -637,7 +645,7 @@ namespace SchwabApiCS
             }
 
             public SchwabApiException(ApiResponseWrapper<T> apiResponse, string message)
-                : base(message)
+                : base(message, apiResponse.apiException)
             {
                 this.ApiResponse = apiResponse;
                 this.Response = apiResponse.ResponseMessage;
