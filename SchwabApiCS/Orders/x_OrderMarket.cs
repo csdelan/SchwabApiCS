@@ -47,7 +47,7 @@ namespace SchwabApiCS
         {
             var marketOrder = new Order(OrderType.MARKET, OrderStrategyTypes.SINGLE, session, duration);
             marketOrder.Add(new OrderLeg(symbol, assetType, quantity));
-            return await OrderExecuteNewAsync(accountNumber, marketOrder);
+            return await OrderExecuteNewAsync(accountNumber, marketOrder).ConfigureAwait(false);
         }
     }
 }

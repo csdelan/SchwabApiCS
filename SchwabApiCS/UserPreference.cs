@@ -16,7 +16,7 @@ namespace SchwabApiCS
 
         public async Task<ApiResponseWrapper<UserPreferences>> GetUserPreferencesAsync()
         {
-            return await Get<UserPreferences>(AccountsBaseUrl + "/userPreference");
+            return await Get<UserPreferences>(AccountsBaseUrl + "/userPreference").ConfigureAwait(false);
         }
 
         public class UserPreferences

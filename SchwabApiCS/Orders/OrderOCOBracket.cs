@@ -53,7 +53,7 @@ namespace SchwabApiCS
             ocoOrder.Add(limitOrder);
             ocoOrder.Add(stopOrder);
 
-            return await OrderExecuteNewAsync(accountNumber, ocoOrder);
+            return await OrderExecuteNewAsync(accountNumber, ocoOrder).ConfigureAwait(false);
         }
     }
 }

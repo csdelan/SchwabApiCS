@@ -48,7 +48,7 @@ namespace SchwabApiCS
         /// <returns></returns>
         public async Task<ApiResponseWrapper<IList<AccountNumber>>> GetAccountNumbersAsync()
         {
-            return await Get<IList<AccountNumber>>(AccountsBaseUrl + "/accounts/accountNumbers");
+            return await Get<IList<AccountNumber>>(AccountsBaseUrl + "/accounts/accountNumbers").ConfigureAwait(false);
         }
 
         public record AccountNumber(
@@ -95,7 +95,7 @@ namespace SchwabApiCS
         /// <returns>AccountInfo</returns>
         public async Task<ApiResponseWrapper<IList<AccountInfo>?>> GetAccountsAsync(bool includePositions)
         {
-            var result = await Get<IList<AccountInfo>?>(AccountsBaseUrl + "/accounts" + (includePositions ? "?fields=positions" : ""));
+            var result = await Get<IList<AccountInfo>?>(AccountsBaseUrl + "/accounts" + (includePositions ? "?fields=positions" : "")).ConfigureAwait(false);
             if (!result.HasError)
             {
                 foreach (var a in result.Data) // accounts list
@@ -132,7 +132,7 @@ namespace SchwabApiCS
         /// <returns>AccountInfo</returns>
         public async Task<ApiResponseWrapper<AccountInfo?>> GetAccountAsync(string accountNumber, bool includePositions)
         {
-            var result = await Get<AccountInfo?>(AccountsBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + (includePositions ? "?fields=positions" : ""));
+            var result = await Get<AccountInfo?>(AccountsBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + (includePositions ? "?fields=positions" : "")).ConfigureAwait(false);
             if (!result.HasError)
                 UpdateAccount(result.Data);
             return result;

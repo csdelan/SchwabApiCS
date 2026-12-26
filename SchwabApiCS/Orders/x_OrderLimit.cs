@@ -48,7 +48,7 @@ namespace SchwabApiCS
         {
             var limitOrder = new Order(OrderType.LIMIT, OrderStrategyTypes.SINGLE, session, duration, limitPrice);
             limitOrder.Add(new OrderLeg(symbol, assetType, quantity));
-            return await OrderExecuteNewAsync(accountNumber, limitOrder);
+            return await OrderExecuteNewAsync(accountNumber, limitOrder).ConfigureAwait(false);
         }
     }
 }

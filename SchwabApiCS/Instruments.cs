@@ -31,7 +31,7 @@ namespace SchwabApiCS
         public async Task<ApiResponseWrapper<List<Instrument>>> GetInstrumentsBySymbolAsync(string symbols, SearchBy searchBy)
         {
             var url = string.Format("{0}/instruments?symbol={1}&projection={2}", MarketDataBaseUrl, symbols, searchBy.ToString().Replace("_","-"));
-            var result = await Get<Instruments>(url);
+            var result = await Get<Instruments>(url).ConfigureAwait(false);
 
             return new ApiResponseWrapper<List<Instrument>>(result.Data.instruments, false, result.ResponseCode, result.ResponseText);
         }
@@ -55,7 +55,7 @@ namespace SchwabApiCS
         public async Task<ApiResponseWrapper<Instrument>> GetInstrumentByCusipIdAsync(string cusipId)
         {
             var url = string.Format("{0}/instruments/{1}", MarketDataBaseUrl, cusipId);
-            var result = await Get<Instruments>(url);
+            var result = await Get<Instruments>(url).ConfigureAwait(false);
 
             if (result.HasError)
                 return new ApiResponseWrapper<Instrument>(default, true, result.ResponseCode, result.ResponseText);

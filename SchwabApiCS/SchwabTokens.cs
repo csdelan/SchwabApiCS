@@ -52,54 +52,51 @@ namespace SchwabApiCS
         }
 
         /// <summary>
-        /// Get Access Token, checks for expiration & renews.
+        /// Get Access Token, checks for expiration & renews. Holds up the calling thread while it renews;
+        /// GetAccessTokenAsync does not.
         /// </summary>
         public string AccessToken
         {
             get
             {
-                if (tokens == null || DateTime.Now >= tokens.AccessTokenExpires) {
-                    try
-                    {
-                        var task = GetAccessToken();
-                        task.Wait();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
-                }
+                if (tokens == null || DateTime.Now >= tokens.AccessTokenExpires)
+                    GetAccessTokenAsync().Wait();
                 return tokens.AccessToken;
             }
         }
 
+        private readonly object refreshLock = new object();
+        private Task<string> refreshInProgress;
+
         /// <summary>
-        /// Get Access Token, checks for expiration & renews. Should be called for every new process.
+        /// Get Access Token, checks for expiration & renews. Callers that arrive while it is being renewed
+        /// share that one request and its outcome: Schwab must not be asked twice at once.
         /// </summary>
         /// <returns></returns>
-        private async Task<string> GetAccessToken()
+        public Task<string> GetAccessTokenAsync()
         {
-            try
+            lock (refreshLock)
             {
                 if (DateTime.Now < tokens.AccessTokenExpires)
-                    return tokens.AccessToken;
+                    return Task.FromResult(tokens.AccessToken);
 
-                if (DateTime.Now >= tokens.RefreshTokenExpires) // need to re-authorize
-                    throw new SchwabApiException("GetAccessToken: reautrhorization required");
+                if (refreshInProgress == null || refreshInProgress.IsCompleted)
+                    refreshInProgress = Task.Run(RefreshAccessToken);
+                return refreshInProgress;
+            }
+        }
 
-                var httpClient = new HttpClient();
-                var content = new StringContent("grant_type=refresh_token&refresh_token=" + tokens.RefreshToken, Encoding.UTF8, "application/x-www-form-urlencoded");
-                httpClient.DefaultRequestHeaders.Add("Authorization", "Basic " + SchwabApi.Base64Encode(tokens.AppKey + ":" + tokens.Secret));
-                var response = httpClient.PostAsync(baseUrl + "/token", content).Result;
-                //var responseJson = response.Content.ReadAsStringAsync();
-                //responseJson.Wait();
-                SaveTokens(response, "GetAccessToken");
-                return tokens.AccessToken;
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
+        private async Task<string> RefreshAccessToken()
+        {
+            if (DateTime.Now >= tokens.RefreshTokenExpires) // need to re-authorize
+                throw new SchwabApiException("GetAccessToken: reautrhorization required");
+
+            using var httpClient = SchwabApi.HttpClientFactory();
+            var content = new StringContent("grant_type=refresh_token&refresh_token=" + tokens.RefreshToken, Encoding.UTF8, "application/x-www-form-urlencoded");
+            httpClient.DefaultRequestHeaders.Add("Authorization", "Basic " + SchwabApi.Base64Encode(tokens.AppKey + ":" + tokens.Secret));
+            var response = await httpClient.PostAsync(baseUrl + "/token", content).ConfigureAwait(false);
+            SaveTokens(response, "GetAccessToken");
+            return tokens.AccessToken;
         }
 
         /// <summary>

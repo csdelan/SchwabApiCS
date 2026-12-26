@@ -62,7 +62,7 @@ namespace SchwabApiCS
             var jsonOrder = order.JsonSerialize();
             LastOrderJson = jsonOrder;
 
-            var result = await Post<long?>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders", jsonOrder);
+            var result = await Post<long?>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders", jsonOrder).ConfigureAwait(false);
             if (result.ResponseMessage != null && result.ResponseMessage.IsSuccessStatusCode)
             {
                 var pathParts = result.ResponseMessage.Headers.Location.LocalPath.Split('/');
@@ -114,7 +114,7 @@ namespace SchwabApiCS
 
             var jsonOrder = Newtonsoft.Json.JsonConvert.SerializeObject(newOrder);
             LastOrderJson = jsonOrder;
-            var result = await Put<long?>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + order.orderId, jsonOrder);
+            var result = await Put<long?>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + order.orderId, jsonOrder).ConfigureAwait(false);
             if (!result.HasError && result.ResponseMessage?.IsSuccessStatusCode == true)
             {
                 var location = result.ResponseMessage.Headers.Location;
@@ -184,7 +184,7 @@ namespace SchwabApiCS
         /// <returns></returns>
         public async Task<ApiResponseWrapper<bool>> OrderExecuteDeleteAsync(string accountNumber, Order order)
         {
-            return await Delete(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + order.orderId);
+            return await Delete(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + order.orderId).ConfigureAwait(false);
         }
 
         public bool OrderExecuteDelete(string accountNumber, long orderId)
@@ -200,7 +200,7 @@ namespace SchwabApiCS
         /// <returns></returns>
         public async Task<ApiResponseWrapper<bool>> OrderExecuteDeleteAsync(string accountNumber, long orderId)
         {
-            return await Delete(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + orderId.ToString());
+            return await Delete(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + orderId.ToString()).ConfigureAwait(false);
         }
 
     }

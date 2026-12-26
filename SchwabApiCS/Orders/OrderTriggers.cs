@@ -40,7 +40,7 @@ namespace SchwabApiCS
         {
             firstOrder.orderStrategyType = OrderStrategyTypes.TRIGGER.ToString();
             firstOrder.Add(secondOrder); // add order to submit if first order fills.
-            return await OrderExecuteNewAsync(accountNumber, firstOrder);
+            return await OrderExecuteNewAsync(accountNumber, firstOrder).ConfigureAwait(false);
         }
 
 
@@ -106,7 +106,7 @@ namespace SchwabApiCS
             ocoOrder.Add(stopOrder);
 
             orderToOpen.Add(ocoOrder); // add order to execute if first order fills.
-            return await OrderExecuteNewAsync(accountNumber, orderToOpen);
+            return await OrderExecuteNewAsync(accountNumber, orderToOpen).ConfigureAwait(false);
         }
 
 
@@ -161,7 +161,7 @@ namespace SchwabApiCS
                 instrument = new Order.Instrument() { symbol = symbol, assetType = assetType.ToString() }
             });
 
-            return await OrderExecuteNewAsync(accountNumber, order);
+            return await OrderExecuteNewAsync(accountNumber, order).ConfigureAwait(false);
         }
     }
 }

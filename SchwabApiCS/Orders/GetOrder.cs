@@ -41,7 +41,7 @@ namespace SchwabApiCS
             if (maxResults != null)
                 parms += "&maxResults=" + maxResults.ToString();
 
-            return await Get<IList<Order>>(OrdersBaseUrl + "/orders?" + parms);
+            return await Get<IList<Order>>(OrdersBaseUrl + "/orders?" + parms).ConfigureAwait(false);
         }
 
 
@@ -82,7 +82,7 @@ namespace SchwabApiCS
                 parms += "&status=" + status.ToString();
             if (maxResults != null)
                 parms += "&maxResults=" + maxResults.ToString();
-            var t = await Get<IList<Order>>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders?" + parms);
+            var t = await Get<IList<Order>>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders?" + parms).ConfigureAwait(false);
             return t;
         }
 
@@ -106,7 +106,7 @@ namespace SchwabApiCS
         /// <returns></returns>
         public async Task<ApiResponseWrapper<Order>> GetOrderAsync(string accountNumber, long orderId)
         {
-            return await Get<Order>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + orderId.ToString());
+            return await Get<Order>(OrdersBaseUrl + "/accounts/" + GetAccountNumberHash(accountNumber) + "/orders/" + orderId.ToString()).ConfigureAwait(false);
         }
     }
 }

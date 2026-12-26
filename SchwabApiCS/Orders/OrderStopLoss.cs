@@ -52,7 +52,7 @@ namespace SchwabApiCS
             var order = new Order(OrderType.STOP, Order.OrderStrategyTypes.SINGLE, session, duration, stopPrice);
             order.Add(new Order.OrderLeg(symbol, assetType, Position.TO_CLOSE, -quantity));
 
-            return await OrderExecuteNewAsync(accountNumber, order);
+            return await OrderExecuteNewAsync(accountNumber, order).ConfigureAwait(false);
         }
 
 

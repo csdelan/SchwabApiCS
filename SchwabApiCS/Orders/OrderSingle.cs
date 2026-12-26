@@ -69,7 +69,7 @@ namespace SchwabApiCS
                 default:
                     throw new SchwabApiException("Order Type " + orderType.ToString() + " not implemented");
             }
-            return await OrderExecuteNewAsync(accountNumber, order);
+            return await OrderExecuteNewAsync(accountNumber, order).ConfigureAwait(false);
         }
 
 
@@ -130,7 +130,7 @@ namespace SchwabApiCS
                 default:
                     throw new SchwabApiException("Order Type " + orderType.ToString() + " not implemented");
             }
-            return await OrderExecuteNewAsync(accountNumber, order);
+            return await OrderExecuteNewAsync(accountNumber, order).ConfigureAwait(false);
         }
     }
 }

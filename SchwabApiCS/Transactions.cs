@@ -39,7 +39,7 @@ namespace SchwabApiCS
         {
             var url = String.Format("{0}/accounts/{1}/transactions/{2}",
                                     TransactionsBaseUrl, GetAccountNumberHash(accountNumber), transactionId);
-            var result = await Get<Transaction>(url);
+            var result = await Get<Transaction>(url).ConfigureAwait(false);
             return result;
         }
 
@@ -72,7 +72,7 @@ namespace SchwabApiCS
              DateTime fromDate, DateTime toDate, TransactionTypes type, string? symbol = null)
         {
             var types = new TransactionTypes[1] { type };
-            return await GetAccountTransactions(accountNumber, fromDate, toDate, types, symbol);
+            return await GetAccountTransactions(accountNumber, fromDate, toDate, types, symbol).ConfigureAwait(false);
         }
 
         public async Task<ApiResponseWrapper<IList<Transaction>>> GetAccountTransactions(string accountNumber,
@@ -89,7 +89,7 @@ namespace SchwabApiCS
                                     toDate.ToUniversalTime().ToString(utcDateFormat),
                                     typesStr,
                                     (symbol == null ? "" : "&symbol=" + (string)symbol));
-            var result = await Get<IList<Transaction>>(url);
+            var result = await Get<IList<Transaction>>(url).ConfigureAwait(false);
 
             if (!result.HasError)
             { // sort in date order

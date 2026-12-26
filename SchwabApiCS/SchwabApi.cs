@@ -34,7 +34,7 @@ namespace SchwabApiCS
     public partial class SchwabApi
     {
 
-        public const string Version = "7.6.0";
+        public const string Version = "7.8.0";
 
         /* ============= Accounts and Trading Production ===============================================================
          *   Method                     Endpoint                                     Description
@@ -142,17 +142,32 @@ namespace SchwabApiCS
             accountNumberHashs = t2.Result.Data;
         }
 
+        /// <summary>
+        /// Makes the clients requests are sent with. Tests replace it to answer without a network.
+        /// </summary>
+        internal static Func<HttpClient> HttpClientFactory = () => new HttpClient();
+
+        private readonly object _httpClientLock = new object();
         private string _httpClientAccessToken = "";
         private HttpClient _hiddenHttpClient;
-        private HttpClient httpClient
-        {
-            get
-            { // check every access to see if expired.
-                if (schwabTokens.AccessToken != _httpClientAccessToken)
-                { // recreate _hiddenHttpClient is token has changed
-                    _httpClientAccessToken = schwabTokens.AccessToken; // will refresh or authorize as needed.
-                    _hiddenHttpClient = new HttpClient();
-                    _hiddenHttpClient.DefaultRequestHeaders.Add("Authorization", "Bearer " + _httpClientAccessToken);
+
+        /// <summary>
+        /// The client to send a request with, carrying a current access token. The token is renewed first
+        /// when it has expired, without holding up the caller's thread.
+        /// </summary>
+        private async Task<HttpClient> GetHttpClientAsync()
+        { // check every access to see if expired.
+            var accessToken = await schwabTokens.GetAccessTokenAsync().ConfigureAwait(false);
+
+            // Requests run in parallel, so a new client is only shown once it has its header.
+            lock (_httpClientLock)
+            {
+                if (_hiddenHttpClient == null || accessToken != _httpClientAccessToken)
+                { // recreate _hiddenHttpClient if token has changed
+                    var client = HttpClientFactory();
+                    client.DefaultRequestHeaders.Add("Authorization", "Bearer " + accessToken);
+                    _hiddenHttpClient = client;
+                    _httpClientAccessToken = accessToken;
                 }
                 return _hiddenHttpClient;
             }
@@ -437,9 +452,8 @@ namespace SchwabApiCS
             try
             {
                 T? data;
-                var taskResponse = httpClient.GetAsync(url);
-                taskResponse.Wait();
-                response = taskResponse.Result;
+                var httpClient = await GetHttpClientAsync().ConfigureAwait(false);
+                response = await httpClient.GetAsync(url).ConfigureAwait(false);
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -448,7 +462,7 @@ namespace SchwabApiCS
                     return new ApiResponseWrapper<T>(default, true, (int)response.StatusCode, response.ReasonPhrase, response);
                 }
 
-                responseString = await response.Content.ReadAsStringAsync();
+                responseString = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 
                 if (responseString == null)
                     return new ApiResponseWrapper<T>(default, true, (int)response.StatusCode, response.ReasonPhrase + ", null content.", response);
@@ -493,7 +507,8 @@ namespace SchwabApiCS
         {
 
             var c = new StringContent(content.ToString(), Encoding.UTF8, "application/json");
-            var response = httpClient.PostAsync(url, c).Result;
+            var httpClient = await GetHttpClientAsync().ConfigureAwait(false);
+            var response = await httpClient.PostAsync(url, c).ConfigureAwait(false);
 
             return new ApiResponseWrapper<T>(default, false, (int)response.StatusCode, response.ReasonPhrase, response);
         }
@@ -509,11 +524,12 @@ namespace SchwabApiCS
         {
 
             var c = new StringContent(content.ToString(), Encoding.UTF8, "application/json");
-            var response = await httpClient.PutAsync(url, c);
+            var httpClient = await GetHttpClientAsync().ConfigureAwait(false);
+            var response = await httpClient.PutAsync(url, c).ConfigureAwait(false);
             var responseText = response.ReasonPhrase ?? "";
             if (!response.IsSuccessStatusCode)
             {
-                var responseBody = await response.Content.ReadAsStringAsync();
+                var responseBody = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 if (!string.IsNullOrWhiteSpace(responseBody))
                     responseText = $"{responseText}: {responseBody}";
             }
@@ -533,10 +549,9 @@ namespace SchwabApiCS
         /// <returns>Task<true/false></true></returns>
         public async Task<ApiResponseWrapper<bool>> Delete(string url)
         {
-            var task = httpClient.DeleteAsync(url);
-            task.Wait();
-            var r = task.Result;
-            var responseString = await r.Content.ReadAsStringAsync();
+            var httpClient = await GetHttpClientAsync().ConfigureAwait(false);
+            var r = await httpClient.DeleteAsync(url).ConfigureAwait(false);
+            var responseString = await r.Content.ReadAsStringAsync().ConfigureAwait(false);
             return new ApiResponseWrapper<bool>(r.IsSuccessStatusCode, !r.IsSuccessStatusCode, (int)r.StatusCode, r.ReasonPhrase ?? "", r);
 
         }

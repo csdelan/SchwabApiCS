@@ -32,7 +32,7 @@ namespace SchwabApiCS
         public async Task<ApiResponseWrapper<OptionChain>> GetOptionChainAsync(string symbol, ContractType type, int? strikeCount = null)
         {
             var p = new OptionChainParameters() { contractType = type, strikeCount=strikeCount };
-            return await GetOptionChainAsync(symbol, p);
+            return await GetOptionChainAsync(symbol, p).ConfigureAwait(false);
         }
 
         public OptionChain GetOptionChain(string symbol, OptionChainParameters p)
@@ -85,7 +85,7 @@ namespace SchwabApiCS
             if (p.entitlement != null)
                 url += "&entitlement=" + p.entitlement.ToString();
 
-            var result =  await Get<string>(url);
+            var result =  await Get<string>(url).ConfigureAwait(false);
             if (result.HasError)
                 return new ApiResponseWrapper<OptionChain>(default, result.HasError, result.ResponseCode, result.ResponseText);
 
@@ -383,7 +383,7 @@ namespace SchwabApiCS
         {
             var url = string.Format("{0}/expirationchain?symbol={1}", MarketDataBaseUrl, symbol);
 
-            var result = await Get<ExpirationList>(url);
+            var result = await Get<ExpirationList>(url).ConfigureAwait(false);
             if (result.HasError)
                 return new ApiResponseWrapper<List<Expiration>>(default, result.HasError, result.ResponseCode, result.ResponseText);
             return new ApiResponseWrapper<List<Expiration>>(result.Data.expirationList, result.HasError, result.ResponseCode, result.ResponseText); 

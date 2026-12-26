@@ -47,7 +47,7 @@ namespace SchwabApiCS
             var url = MarketDataBaseUrl + "/quotes?symbols=" + symbols + "&indicative=" + indicative.ToString().ToLower();
             if (fields != null)
                 url += "&fields=" + fields;
-            return await Get<List<Quote>>(url, ConvertToQuoteJsonArray);
+            return await Get<List<Quote>>(url, ConvertToQuoteJsonArray).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -75,7 +75,7 @@ namespace SchwabApiCS
             var url = MarketDataBaseUrl + "/quotes?symbols=" + symbols;
             if (fields != null)
                 url += "&fields=" + fields;
-            return await Get<List<Quote>>(url, ConvertToQuoteJsonArray);
+            return await Get<List<Quote>>(url, ConvertToQuoteJsonArray).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -102,14 +102,14 @@ namespace SchwabApiCS
                 var url = MarketDataBaseUrl + "/quotes?symbols=" + symbol;
                 if (fields != null)
                     url += "&fields=" + fields;
-                return await Get<Quote>(url, ConvertQuotesToQuote);
+                return await Get<Quote>(url, ConvertQuotesToQuote).ConfigureAwait(false);
             }
             else
             {
                 var url = MarketDataBaseUrl + "/" + symbol + "/quotes";
                 if (fields != null)
                     url += "?fields=" + fields;
-                return await Get<Quote>(url, ConvertToQuote);
+                return await Get<Quote>(url, ConvertToQuote).ConfigureAwait(false);
             }
         }
 
@@ -417,7 +417,7 @@ namespace SchwabApiCS
             if (endDate != null)
                 url += "&endDate=" + SchwabApi.DateTime_to_ApiDateTime((DateTime)endDate).ToString();
 
-            var result = await Get<PriceHistory>(MarketDataBaseUrl + url);
+            var result = await Get<PriceHistory>(MarketDataBaseUrl + url).ConfigureAwait(false);
             if (!result.HasError && result.Data.candles.Count>0)
             {
                 switch (frequencyType)
@@ -559,7 +559,7 @@ namespace SchwabApiCS
         {
             var url = MarketDataBaseUrl + "/markets?markets=equity,option,bond,future,forex"   // + Markets.equity.ToString()
                         + (date == null ? "" : "&date=" + ((DateTime)date).ToString("yyyy-MM-dd"));
-            var result = await Get<string>(url);
+            var result = await Get<string>(url).ConfigureAwait(false);
             if (result.HasError)
             {
                 return new ApiResponseWrapper<MarketHours>(default, result.HasError, result.ResponseCode, result.ResponseText);
@@ -666,7 +666,7 @@ namespace SchwabApiCS
         {
             var url = string.Format("{0}/movers/{1}?sort={2}&frequency={3}", MarketDataBaseUrl,
                                     ToString(index), sort.ToString(), frequency.ToString().Substring(1));
-            var result = await Get<MoverResult>(url);
+            var result = await Get<MoverResult>(url).ConfigureAwait(false);
             if (result.HasError)
                 return new ApiResponseWrapper<List<MoverResult.Mover>>(default, true, result.ResponseCode, result.ResponseText);
 
